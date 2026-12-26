@@ -1,0 +1,5 @@
+# Interdit d'afficher la liste des fichiers d'un dossier
+Options -Indexes
+
+# Cache l'historique git
+RedirectMatch 404 "/\.git"
