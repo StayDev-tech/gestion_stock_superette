@@ -2,7 +2,7 @@
 // Connexion à la base de données : crée la variable $pdo.
 
 $serveur = 'localhost';
-$base = 'shop';
+$base = 'superette_stay';
 $utilisateurBase = 'root';
 $motDePasseBase = '';
 
@@ -16,7 +16,7 @@ try {
     // Le détail va dans le journal d'Apache, pas à l'écran
     error_log($e->getMessage());
     http_response_code(500);
-    exit('Connexion à la base de données impossible. Vérifie que MySQL est démarré et que la base shop existe.');
+    exit('Connexion à la base de données impossible. Vérifie que MySQL est démarré et que la base superette_stay existe.');
 }
 
 // L'erreur 1062 de MySQL signifie « valeur déjà utilisée » (un code ou un identifiant)

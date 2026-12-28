@@ -13,6 +13,7 @@ $produit = trouverProduit($pdo, champ('code'));
 if ($produit) {
     // Son historique part avec lui (ON DELETE CASCADE dans la base)
     $pdo->prepare('DELETE FROM produit WHERE code = ?')->execute([$produit['code']]);
+    supprimerPhoto($produit['photo']);
     definirMessage("Le produit « {$produit['designation']} » est supprimé.");
 } else {
     definirMessage('Ce produit n’existe pas.', 'erreur');

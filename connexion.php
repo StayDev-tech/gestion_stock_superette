@@ -2,7 +2,7 @@
 require_once 'includes/session.php';
 
 if (isset($_SESSION['login'])) {
-    rediriger('stock.php');
+    rediriger(pageEntree());
 }
 
 $login = '';
@@ -24,7 +24,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             session_regenerate_id(true); // nouveau numéro de session après la connexion
             $_SESSION['login'] = $utilisateur['login'];
             $_SESSION['role'] = $utilisateur['role'];
-            rediriger('stock.php');
+            $_SESSION['nom'] = $utilisateur['nom'];
+            rediriger(pageEntree()); // l'équipe et les clients n'arrivent pas au même endroit
         }
         $erreur = 'Le gérant n’a pas encore accepté ta demande.';
     } else {
@@ -33,13 +34,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $titre = 'Connexion';
+$sansHaut = true;
 require 'includes/entete.php';
 ?>
-<div class="connexion">
-    <?php require 'includes/accueil.php'; ?>
+<div class="moitie formulaire">
+    <?php require 'includes/image_entree.php'; ?>
     <main>
+        <a class="retour" href="index.php">Retour à l’accueil</a>
         <form method="post">
-            <h1>Connexion</h1>
+            <h1>Content de te revoir</h1>
+            <p class="sous-titre">Les clients et l’équipe entrent par ici.</p>
             <?= champJeton() ?>
             <?php if ($erreur) { ?>
                 <p class="message message-erreur" role="alert"><?= e($erreur) ?></p>
@@ -47,15 +51,15 @@ require 'includes/entete.php';
                 <p class="message message-<?= e($message['type']) ?>" role="status"><?= e($message['texte']) ?></p>
             <?php } ?>
             <div class="champ">
-                <label for="login">Identifiant</label>
+                <label for="login">Ton identifiant</label>
                 <input type="text" id="login" name="login" autocomplete="username" required value="<?= e($login) ?>">
             </div>
             <div class="champ">
-                <label for="mot_de_passe">Mot de passe</label>
+                <label for="mot_de_passe">Ton mot de passe</label>
                 <input type="password" id="mot_de_passe" name="mot_de_passe" autocomplete="current-password" required>
             </div>
-            <button class="bouton" type="submit">Se connecter</button>
-            <p class="autre-page">Pas encore de compte ? <a href="inscription.php">Créer un compte</a></p>
+            <button class="bouton bouton-rouge" type="submit">Me connecter</button>
+            <p class="autre-page">Première visite ? <a href="inscription.php"><b>Créer mon compte</b></a></p>
         </form>
     </main>
 </div>

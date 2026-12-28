@@ -1,0 +1,73 @@
+<?php
+// Les rayons vus par un visiteur ou un client : les prix et ce qui est disponible,
+// jamais les quantités exactes. L'équipe, elle, travaille sur stock.php.
+require_once 'includes/session.php';
+require_once 'includes/base_de_donnees.php';
+require_once 'includes/produits.php';
+
+if (isset($_SESSION['login'])) {
+    exigerConnexion($pdo);
+    if (!estClient()) {
+        rediriger('stock.php');
+    }
+}
+
+$terme = choixAdresse('recherche');
+$rayon = isset(RAYONS[choixAdresse('rayon')]) ? choixAdresse('rayon') : '';
+$produits = chercherProduits($pdo, $terme, $rayon);
+$nombre = count($produits);
+
+$titre = $rayon !== '' ? RAYONS[$rayon] : 'Les rayons';
+$pleinePage = true;
+require 'includes/entete.php';
+?>
+<h1 class="lecteur"><?= e($titre) ?></h1>
+<?php
+$pageRayons = 'rayons.php';
+require 'includes/barre_rayons.php';
+?>
+
+<?php if ($terme !== '') { ?>
+    <p class="resultat">
+        <strong><?= $nombre ?></strong> <?= $nombre > 1 ? 'produits' : 'produit' ?> pour « <?= e($terme) ?> ».
+        <a href="rayons.php">Revoir tout le magasin</a>
+    </p>
+<?php } ?>
+
+<div class="magasin">
+    <div class="etal">
+        <?php if (!$produits) { ?>
+            <p class="vide"><?= $terme !== '' ? 'On n’a rien à ce nom. Essaie un autre mot.' : 'Ce rayon est vide pour le moment.' ?></p>
+        <?php } ?>
+        <?php foreach (rangerParRayon($produits) as $cle => $liste) { ?>
+            <h2><?= RAYONS[$cle] ?> <small><?= count($liste) ?> <?= count($liste) > 1 ? 'produits' : 'produit' ?></small></h2>
+            <div class="grille">
+                <?php foreach ($liste as $produit) {
+                    $epuise = etatStock($produit) === 'rupture'; ?>
+                    <div class="produit <?= $epuise ? 'rupture' : '' ?>">
+                        <span class="photo"><?= photo($produit) ?></span>
+                        <span class="prix"><?= nombre($produit['prix']) ?> <small>F <?= UNITES[$produit['unite']]['le'] ?></small></span>
+                        <span class="nom">
+                            <b><?= e($produit['designation']) ?></b>
+                            <span class="<?= $epuise ? 'reste' : 'disponible' ?>"><?= $epuise ? 'bientôt de retour' : 'en rayon' ?></span>
+                        </span>
+                    </div>
+                <?php } ?>
+            </div>
+        <?php } ?>
+    </div>
+    <aside>
+        <section class="mon-carnet">
+            <?php if (estClient()) { ?>
+                <h2>Ton carnet</h2>
+                <strong>0 F</strong>
+                <p>Rien à régler. Tes achats à crédit s’afficheront ici.</p>
+            <?php } else { ?>
+                <h2>Tu passes souvent ?</h2>
+                <p>Avec un compte, tu suis ton carnet de crédit depuis ton téléphone.</p>
+                <a class="bouton" href="inscription.php">Créer mon compte</a>
+            <?php } ?>
+        </section>
+    </aside>
+</div>
+<?php require 'includes/pied.php'; ?>

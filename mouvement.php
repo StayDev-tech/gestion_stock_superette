@@ -2,7 +2,7 @@
 require_once 'includes/session.php';
 require_once 'includes/base_de_donnees.php';
 require_once 'includes/produits.php';
-exigerConnexion($pdo);
+exigerEquipe($pdo);
 
 $code = is_string($_GET['code'] ?? null) ? $_GET['code'] : '';
 $sens = 'entree';
@@ -34,11 +34,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } elseif (enregistrerMouvement($pdo, $produit['code'], ($sens === 'sortie' ? '-' : '') . $valeur, $motif)) {
             $reste = trouverProduit($pdo, $produit['code'])['quantite'];
             definirMessage(($sens === 'entree' ? 'Entrée' : 'Sortie') . " enregistrée. {$produit['designation']} : "
-                . quantiteLongue($reste, $produit['unite']) . ' en stock.');
+                . quantite($reste, $produit['unite']) . ' en rayon.');
             rediriger('mouvement.php');
         } else {
             $erreur = $sens === 'sortie'
-                ? 'Il reste seulement ' . quantiteLongue($produit['quantite'], $produit['unite']) . ' en stock.'
+                ? 'Il reste seulement ' . quantite($produit['quantite'], $produit['unite']) . ' en rayon.'
                 : 'Cette quantité est trop grande.';
         }
     }
@@ -47,18 +47,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $produits = chercherProduits($pdo);
 $mouvements = derniersMouvements($pdo);
 
-$titre = 'Entrée ou sortie';
+$titre = 'Vendu ou reçu';
 $sousTitre = 'Note ce qui arrive et ce qui part : la quantité se met à jour toute seule.';
 require 'includes/entete.php';
 ?>
 <div class="colonnes">
     <?php if (!$produits) { ?>
-        <div class="carte vide">
+        <div class="vide">
             <p>Aucun produit</p>
-            <p>Il faut d’abord un produit dans le stock.</p>
+            <p>Il faut d’abord un produit en rayon.</p>
         </div>
     <?php } else { ?>
-        <form class="carte fiche" id="mouvement" method="post" action="mouvement.php">
+        <form class="fiche" id="mouvement" method="post" action="mouvement.php">
             <?= champJeton() ?>
             <?php if ($erreur) { ?>
                 <p class="message message-erreur" role="alert"><?= e($erreur) ?></p>
@@ -71,9 +71,9 @@ require 'includes/entete.php';
                         $unite = UNITES[$produit['unite']]; ?>
                         <option value="<?= e($produit['code']) ?>"
                                 data-quantite="<?= (float) $produit['quantite'] ?>"
-                                data-symbole="<?= $unite['symbole'] ?>"
+                                data-un="<?= $unite['un'] ?>" data-des="<?= $unite['des'] ?>"
                                 data-decimales="<?= $unite['decimales'] ?>"
-                                <?= $produit['code'] === $code ? 'selected' : '' ?>><?= e($produit['designation']) ?> (<?= quantiteLongue($produit['quantite'], $produit['unite']) ?>)</option>
+                                <?= $produit['code'] === $code ? 'selected' : '' ?>><?= e($produit['designation']) ?> (<?= quantite($produit['quantite'], $produit['unite']) ?>)</option>
                     <?php } ?>
                 </select>
             </div>
@@ -109,12 +109,12 @@ require 'includes/entete.php';
                 </div>
             </div>
             <?php // Rempli par app.js pendant la saisie ?>
-            <p class="apercu" id="apercu" aria-live="polite" hidden><span>Stock après validation</span> <strong></strong></p>
+            <p class="apercu" id="apercu" aria-live="polite" hidden><span>Il en restera</span> <strong></strong></p>
             <button class="bouton" type="submit">Enregistrer</button>
         </form>
     <?php } ?>
 
-    <section class="carte liste">
+    <section class="liste">
         <h2>Derniers mouvements</h2>
         <?php if (!$mouvements) { ?>
             <div class="vide"><p>Aucun mouvement</p><p>Les entrées et sorties s’afficheront ici.</p></div>
@@ -133,10 +133,10 @@ require 'includes/entete.php';
                         <tr>
                             <th scope="row" class="nom">
                                 <strong><?= e($mouvement['designation']) ?></strong>
-                                <small><?= date('d/m/Y à H:i', strtotime($mouvement['date_mouvement'])) ?>, <?= e($mouvement['login']) ?></small>
+                                <small><?= quand($mouvement['date_mouvement']) ?>, <?= e($mouvement['login']) ?></small>
                             </th>
                             <td><?= e($mouvement['motif']) ?></td>
-                            <td class="nombre"><strong class="variation <?= $entree ? 'plus' : '' ?>"><?= ($entree ? '+' : '−') . quantite(abs($mouvement['quantite']), $mouvement['unite']) ?></strong></td>
+                            <td class="nombre"><strong class="variation <?= $entree ? 'plus' : '' ?>"><?= variation($mouvement) ?></strong></td>
                         </tr>
                     <?php } ?>
                 </tbody>

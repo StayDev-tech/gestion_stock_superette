@@ -1,0 +1,9 @@
+# Seules les images sont servies : aucun fichier PHP ne peut s'executer ici
+Options -Indexes -ExecCGI
+<IfModule php_module>
+    php_flag engine off
+</IfModule>
+Require all denied
+<FilesMatch "(?i)\.(jpe?g|png|webp)$">
+    Require all granted
+</FilesMatch>

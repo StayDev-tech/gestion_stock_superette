@@ -1,15 +1,3 @@
-// Menu du petit écran : le bouton l'ouvre et le ferme
-const boutonMenu = document.querySelector('.bouton-menu');
-if (boutonMenu) {
-    const menu = document.querySelector('.menu');
-    boutonMenu.hidden = false;
-    menu.toggleAttribute('data-ferme', true);
-    boutonMenu.addEventListener('click', () => {
-        const ferme = menu.toggleAttribute('data-ferme');
-        boutonMenu.setAttribute('aria-expanded', String(!ferme));
-    });
-}
-
 // Suppression : on demande confirmation avant d'envoyer le formulaire
 const fenetre = document.querySelector('#confirmation');
 if (fenetre) {
@@ -51,7 +39,7 @@ if (mouvement) {
         });
 
         const produit = code.selectedOptions[0].dataset;
-        symboleQuantite.textContent = produit.symbole ? `(${produit.symbole})` : '';
+        symboleQuantite.textContent = code.value ? `(${produit.des})` : '';
 
         const saisie = Number(quantite.value.replace(/\s/g, '').replace(',', '.'));
         apercu.hidden = !(code.value && saisie > 0);
@@ -63,7 +51,7 @@ if (mouvement) {
         apercu.classList.toggle('rupture', insuffisant);
         resultat.textContent = insuffisant
             ? 'Pas assez de stock'
-            : `${Math.abs(reste).toLocaleString('fr-FR', { maximumFractionDigits: 3 })} ${produit.symbole}`.trim();
+            : `${Math.abs(reste).toLocaleString('fr-FR', { maximumFractionDigits: 3 })} ${Math.abs(reste) >= 2 ? produit.des : produit.un}`;
     };
 
     mouvement.addEventListener('input', actualiser);

@@ -28,7 +28,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $requete->execute([password_hash($nouveau, PASSWORD_DEFAULT), $_SESSION['login']]);
         session_regenerate_id(true);
         definirMessage('Ton mot de passe est changé.');
-        rediriger('stock.php');
+        rediriger(pageEntree());
     }
 }
 
@@ -36,7 +36,7 @@ $titre = 'Mon mot de passe';
 $sousTitre = 'Compte ' . $_SESSION['login'];
 require 'includes/entete.php';
 ?>
-<form class="carte fiche" method="post">
+<form class="fiche" method="post">
     <?= champJeton() ?>
     <?php if ($erreur) { ?>
         <p class="message message-erreur" role="alert"><?= e($erreur) ?></p>
@@ -56,7 +56,7 @@ require 'includes/entete.php';
     </div>
     <div class="boutons">
         <button class="bouton" type="submit">Changer le mot de passe</button>
-        <a href="stock.php">Annuler</a>
+        <a href="<?= pageEntree() ?>">Annuler</a>
     </div>
 </form>
 <?php require 'includes/pied.php'; ?>

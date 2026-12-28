@@ -1,7 +1,7 @@
 <?php
 // Démarre la session et regroupe les fonctions utilisées par toutes les pages.
 
-const NOM_SITE = 'Ma supérette';
+const NOM_SITE = 'STAY';
 
 session_name('superette');
 session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax']);
@@ -26,6 +26,17 @@ function estGerant(): bool
     return ($_SESSION['role'] ?? '') === 'gerant';
 }
 
+function estClient(): bool
+{
+    return ($_SESSION['role'] ?? '') === 'client';
+}
+
+// La première page après la connexion
+function pageEntree(): string
+{
+    return estClient() ? 'rayons.php' : 'stock.php';
+}
+
 function exigerConnexion(PDO $pdo): void
 {
     if (!isset($_SESSION['login'])) {
@@ -33,19 +44,29 @@ function exigerConnexion(PDO $pdo): void
     }
 
     // On relit le compte à chaque page : s'il est supprimé, l'accès s'arrête tout de suite
-    $requete = $pdo->prepare('SELECT role FROM utilisateur WHERE login = ? AND accepte = 1');
+    $requete = $pdo->prepare('SELECT role, nom FROM utilisateur WHERE login = ? AND accepte = 1');
     $requete->execute([$_SESSION['login']]);
-    $role = $requete->fetchColumn();
-    if ($role === false) {
+    $compte = $requete->fetch();
+    if (!$compte) {
         $_SESSION = [];
         rediriger('connexion.php');
     }
-    $_SESSION['role'] = $role;
+    $_SESSION['role'] = $compte['role'];
+    $_SESSION['nom'] = $compte['nom'];
+}
+
+// Pour les pages de travail : un client n'y entre pas
+function exigerEquipe(PDO $pdo): void
+{
+    exigerConnexion($pdo);
+    if (estClient()) {
+        rediriger('rayons.php');
+    }
 }
 
 function exigerGerant(PDO $pdo): void
 {
-    exigerConnexion($pdo);
+    exigerEquipe($pdo);
     if (!estGerant()) {
         definirMessage('Seul le gérant peut faire cette action.', 'erreur');
         rediriger('stock.php');
@@ -78,6 +99,13 @@ function jetonValide(): bool
 {
     $recu = $_POST['jeton'] ?? '';
     return is_string($recu) && isset($_SESSION['jeton']) && hash_equals($_SESSION['jeton'], $recu);
+}
+
+// Lit un choix dans l'adresse de la page, par exemple ?rayon=boissons
+function choixAdresse(string $nom): string
+{
+    $valeur = $_GET[$nom] ?? '';
+    return is_string($valeur) ? trim($valeur) : '';
 }
 
 // Lit un champ texte d'un formulaire, sans les espaces autour

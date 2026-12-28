@@ -1,2 +1,5 @@
 # Réglages de l'éditeur
 .vscode/
+
+# Photos ajoutées depuis le site : elles restent sur l’ordinateur
+/photos/ajout-*

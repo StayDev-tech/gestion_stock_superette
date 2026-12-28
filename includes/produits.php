@@ -1,11 +1,24 @@
 <?php
 // Produits et mouvements de stock : lecture, vérifications et affichage des nombres.
 
-// 'decimales' : on vend 2,5 kg de sucre, mais pas 2,5 brumes
+const RAYONS = [
+    'legumes' => 'Fruits et légumes',
+    'epicerie' => 'Épicerie',
+    'boissons' => 'Boissons',
+    'hygiene' => 'Hygiène',
+    'maison' => 'Maison',
+];
+
+// 'decimales' : on vend 2,5 kilos de riz, mais pas 2,5 bouteilles
 const UNITES = [
-    'u' => ['nom' => 'À l’unité', 'symbole' => '', 'decimales' => 0],
-    'k' => ['nom' => 'Au kilo', 'symbole' => 'kg', 'decimales' => 3],
-    'm' => ['nom' => 'Au mètre', 'symbole' => 'm', 'decimales' => 2],
+    'piece' => ['le' => 'la pièce', 'un' => 'pièce', 'des' => 'pièces', 'decimales' => 0],
+    'kilo' => ['le' => 'le kilo', 'un' => 'kilo', 'des' => 'kilos', 'decimales' => 3],
+    'tas' => ['le' => 'le tas', 'un' => 'tas', 'des' => 'tas', 'decimales' => 0],
+    'main' => ['le' => 'la main', 'un' => 'main', 'des' => 'mains', 'decimales' => 0],
+    'bouteille' => ['le' => 'la bouteille', 'un' => 'bouteille', 'des' => 'bouteilles', 'decimales' => 0],
+    'boite' => ['le' => 'la boîte', 'un' => 'boîte', 'des' => 'boîtes', 'decimales' => 0],
+    'paquet' => ['le' => 'le paquet', 'un' => 'paquet', 'des' => 'paquets', 'decimales' => 0],
+    'plateau' => ['le' => 'le plateau', 'un' => 'plateau', 'des' => 'plateaux', 'decimales' => 0],
 ];
 
 const MOTIFS = [
@@ -17,13 +30,27 @@ const QUANTITE_MAX = 999999;
 
 // --- Lecture ---
 
-function chercherProduits(PDO $pdo, string $terme = ''): array
+// Rangés par nom. $rayon vide : tout le magasin
+function chercherProduits(PDO $pdo, string $terme = '', string $rayon = ''): array
 {
     // % et _ ont un sens spécial dans LIKE : on les neutralise
     $motif = '%' . addcslashes($terme, '\\%_') . '%';
-    $requete = $pdo->prepare('SELECT * FROM produit WHERE designation LIKE ? OR code LIKE ? ORDER BY designation');
-    $requete->execute([$motif, $motif]);
+    $requete = $pdo->prepare(
+        "SELECT * FROM produit WHERE (designation LIKE ? OR code LIKE ?) AND (? = '' OR rayon = ?)
+         ORDER BY designation COLLATE utf8mb4_unicode_ci" // « Œufs » se range à la lettre O
+    );
+    $requete->execute([$motif, $motif, $rayon, $rayon]);
     return $requete->fetchAll();
+}
+
+// Range les produits dans leur rayon, dans l'ordre du magasin
+function rangerParRayon(array $produits): array
+{
+    $parRayon = array_fill_keys(array_keys(RAYONS), []);
+    foreach ($produits as $produit) {
+        $parRayon[$produit['rayon']][] = $produit;
+    }
+    return array_filter($parRayon);
 }
 
 function trouverProduit(PDO $pdo, string $code): ?array
@@ -33,7 +60,7 @@ function trouverProduit(PDO $pdo, string $code): ?array
     return $requete->fetch() ?: null;
 }
 
-// 'rupture' (il n'y en a plus), 'bas' (sous le minimum) ou 'ok'
+// 'rupture' (épuisé), 'bas' (sous le minimum) ou 'ok'
 function etatStock(array $produit): string
 {
     if ($produit['quantite'] <= 0) {
@@ -52,6 +79,14 @@ function derniersMouvements(PDO $pdo, int $nombre = 10): array
     $requete->bindValue(1, $nombre, PDO::PARAM_INT);
     $requete->execute();
     return $requete->fetchAll();
+}
+
+function mouvementsDuJour(PDO $pdo, int $nombre): array
+{
+    return array_filter(
+        derniersMouvements($pdo, $nombre),
+        fn($mouvement) => date('Y-m-d', strtotime($mouvement['date_mouvement'])) === date('Y-m-d')
+    );
 }
 
 // --- Écriture ---
@@ -109,11 +144,14 @@ function verifierProduit(array $produit): ?string
     if ($produit['designation'] === '' || mb_strlen($produit['designation']) > 50) {
         return 'Le nom doit faire 1 à 50 caractères.';
     }
+    if (!isset(RAYONS[$produit['rayon']])) {
+        return 'Choisis un rayon dans la liste.';
+    }
     if (!isset(UNITES[$produit['unite']])) {
         return 'Choisis une unité dans la liste.';
     }
-    if ((float) lireNombre($produit['prix'], 2) <= 0) {
-        return 'Le prix doit être un nombre plus grand que 0, par exemple 90 ou 90,50.';
+    if ((int) lireNombre($produit['prix'], 0) <= 0) {
+        return 'Le prix doit être un nombre entier de francs, par exemple 750.';
     }
     $decimales = UNITES[$produit['unite']]['decimales'];
     if (lireNombre($produit['minimum'], $decimales) === null) {
@@ -125,9 +163,60 @@ function verifierProduit(array $produit): ?string
     return null;
 }
 
+// --- Photos ---
+
+const DOSSIER_PHOTOS = __DIR__ . '/../photos/';
+const TAILLE_MAX_PHOTO = 2 * 1024 * 1024; // 2 Mo
+const TYPES_PHOTO = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
+
+// Vérifie la photo envoyée et la range dans photos.
+// Renvoie [nom du fichier ou null, erreur ou null].
+function enregistrerPhoto(?array $fichier): array
+{
+    if ($fichier === null || !is_int($fichier['error']) || $fichier['error'] === UPLOAD_ERR_NO_FILE) {
+        return [null, null]; // la photo est facultative
+    }
+    if (in_array($fichier['error'], [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true) || $fichier['size'] > TAILLE_MAX_PHOTO) {
+        return [null, 'La photo est trop lourde : 2 Mo maximum.'];
+    }
+    if ($fichier['error'] !== UPLOAD_ERR_OK) {
+        return [null, 'La photo n’a pas pu être envoyée. Réessaie.'];
+    }
+
+    // On regarde le contenu du fichier : son nom peut mentir
+    $type = (new finfo(FILEINFO_MIME_TYPE))->file($fichier['tmp_name']);
+    if (!isset(TYPES_PHOTO[$type]) || getimagesize($fichier['tmp_name']) === false) {
+        return [null, 'La photo doit être une image JPG, PNG ou WebP.'];
+    }
+
+    // Un nom au hasard évite d'écraser la photo d'un autre produit
+    $nom = 'ajout-' . bin2hex(random_bytes(12)) . '.' . TYPES_PHOTO[$type];
+    if (!move_uploaded_file($fichier['tmp_name'], DOSSIER_PHOTOS . $nom)) {
+        return [null, 'La photo n’a pas pu être enregistrée. Réessaie.'];
+    }
+    return [$nom, null];
+}
+
+// Efface une photo ajoutée depuis le site. Les photos livrées avec le projet restent.
+function supprimerPhoto(?string $photo): void
+{
+    if ($photo !== null && str_starts_with($photo, 'ajout-') && is_file(DOSSIER_PHOTOS . basename($photo))) {
+        unlink(DOSSIER_PHOTOS . basename($photo));
+    }
+}
+
+// La photo du produit, ou sa première lettre s'il n'en a pas
+function photo(array $produit): string
+{
+    if (!empty($produit['photo'])) {
+        return '<img src="' . e('photos/' . rawurlencode($produit['photo'])) . '" alt="" loading="lazy">';
+    }
+    return '<span class="sans-photo" aria-hidden="true">' . e(mb_strtoupper(mb_substr($produit['designation'], 0, 1))) . '</span>';
+}
+
 // --- Affichage ---
 
-// 1200.50 devient « 1 200,50 » et 42.500 devient « 42,5 »
+// 1200 devient « 1 200 » et 42.500 devient « 42,5 »
 function nombre(string|float $valeur): string
 {
     $texte = number_format((float) $valeur, 3, ',', "\u{A0}");
@@ -136,28 +225,37 @@ function nombre(string|float $valeur): string
 
 function prix(string|float $valeur): string
 {
-    $decimales = fmod((float) $valeur, 1) == 0 ? 0 : 2;
-    return number_format((float) $valeur, $decimales, ',', "\u{A0}") . "\u{A0}DA";
+    return nombre($valeur) . "\u{A0}F";
 }
 
-function prixProduit(array $produit): string
-{
-    $symbole = UNITES[$produit['unite']]['symbole'];
-    return prix($produit['prix']) . ($symbole ? "/$symbole" : '');
-}
-
-// « 42,5 kg », ou « 12 » pour un produit vendu à l'unité
+// « 62 kilos », « 1 bouteille »
 function quantite(string|float $valeur, string $unite): string
 {
-    $symbole = UNITES[$unite]['symbole'];
-    return nombre($valeur) . ($symbole ? "\u{A0}$symbole" : '');
+    return nombre($valeur) . "\u{A0}" . UNITES[$unite][abs((float) $valeur) >= 2 ? 'des' : 'un'];
 }
 
-// Pareil, mais écrit « 12 unités »
-function quantiteLongue(string|float $valeur, string $unite): string
+// « +20 bouteilles » ou « −1,5 kilo »
+function variation(array $mouvement): string
 {
-    if (UNITES[$unite]['symbole'] !== '') {
-        return quantite($valeur, $unite);
-    }
-    return nombre($valeur) . "\u{A0}" . ($valeur >= 2 ? 'unités' : 'unité');
+    return ($mouvement['quantite'] > 0 ? '+' : '−') . quantite(abs($mouvement['quantite']), $mouvement['unite']);
+}
+
+// « 14 h 20 »
+function heure(string $date): string
+{
+    return date('G', strtotime($date)) . "\u{A0}h\u{A0}" . date('i', strtotime($date));
+}
+
+// « Aujourd’hui, 14 h 20 », « Hier, 9 h 05 », « Samedi, 11 h 15 », puis la date
+function quand(string $date): string
+{
+    $moment = new DateTime($date);
+    $jours = (int) (new DateTime($moment->format('Y-m-d')))->diff(new DateTime('today'))->format('%r%a');
+    $nom = match (true) {
+        $jours === 0 => 'Aujourd’hui',
+        $jours === 1 => 'Hier',
+        $jours > 1 && $jours < 7 => ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'][$moment->format('w')],
+        default => $moment->format('d/m/Y'),
+    };
+    return $nom . ', ' . heure($date);
 }
