@@ -1,6 +1,6 @@
 # STAY, la supérette du quartier
 
-Un site pour une petite supérette de Yaoundé : les clients regardent les rayons et suivent leur **carnet de crédit**, l'équipe tient le stock. Écrit en PHP et MySQL, sans framework.
+Un site pour une petite supérette de Yaoundé : les clients regardent les rayons, **commandent avant de passer** et suivent leur **carnet de crédit**. L'équipe prépare les commandes et tient le stock. Écrit en PHP et MySQL, sans framework.
 
 ![Page d'accueil](docs/accueil.png)
 
@@ -10,13 +10,21 @@ Dans les boutiques de quartier, beaucoup de clients prennent aujourd'hui et paie
 
 ![Le carnet d'une cliente](docs/carnet.png)
 
+## Commander, puis passer au magasin
+
+Le client remplit son panier et choisit son heure de passage. Les produits sortent du stock tout de suite : personne d'autre ne peut les acheter. L'équipe prépare la commande, la marque « prête », et le client paie en venant la chercher, en espèces ou sur son carnet. Si la commande est annulée, tout retourne en rayon.
+
+![Les précommandes à préparer et à remettre](docs/precommandes.png)
+
 ## Qui fait quoi
 
 | | Visiteur | Client | Vendeur | Gérant |
 |---|---|---|---|---|
 | Voir les rayons et les prix | oui | oui | oui | oui |
-| Suivre son propre carnet | | oui | | |
+| Remplir un panier | oui | oui | | |
+| Commander, suivre ses commandes et son carnet | | oui | | |
 | Voir les quantités, noter une vente ou une livraison | | | oui | oui |
+| Préparer et remettre une commande | | | oui | oui |
 | Mettre un achat au carnet, noter un paiement | | | oui | oui |
 | Ouvrir un carnet, fixer le crédit maximum, annuler une ligne | | | | oui |
 | Gérer les produits et l'équipe | | | | oui |
@@ -25,7 +33,7 @@ Un client crée son compte seul et entre tout de suite. Quelqu'un de l'équipe f
 
 | Les rayons côté équipe | Un produit | Sur téléphone |
 |---|---|---|
-| ![Produits en rayon et à commander](docs/stock.png) | ![Un produit et son historique](docs/produit.png) | <img src="docs/telephone.png" alt="Le carnet vu par la cliente" width="200"> |
+| ![Produits en rayon et à commander](docs/stock.png) | ![Un produit et son historique](docs/produit.png) | <img src="docs/telephone.png" alt="Le panier et le carnet vus par la cliente" width="400"> |
 
 ## Installation avec XAMPP
 
@@ -52,8 +60,10 @@ Les réglages de connexion à MySQL sont dans `includes/base_de_donnees.php`. Pa
 gestion_stock_superette/
 ├── index.php, rayons.php                   ce que voit un visiteur
 ├── connexion.php, inscription.php, deconnexion.php, mot_de_passe.php
+├── panier.php, mes_commandes.php           la précommande, côté client
 ├── mon_carnet.php                          le carnet vu par le client
 ├── stock.php, produit.php, journal.php     le stock, un produit, tous les mouvements
+├── precommandes.php                        les commandes à préparer et à remettre
 ├── ajouter.php, modifier.php, supprimer.php
 ├── carnet.php, client.php                  les carnets et les clients
 ├── annuler_ligne.php, supprimer_client.php
@@ -63,6 +73,7 @@ gestion_stock_superette/
 │   ├── base_de_donnees.php                 connexion à MySQL
 │   ├── session.php                         session, droits d'accès, jeton des formulaires
 │   ├── produits.php                        stock, mouvements, vérifications
+│   ├── commandes.php                       panier, heures de passage, commandes
 │   ├── carnet.php                          soldes, achats à crédit, paiements
 │   └── comptes.php                         règles des identifiants et mots de passe
 ├── assets/, photos/
@@ -73,7 +84,7 @@ gestion_stock_superette/
 
 - **Le stock ne peut pas devenir négatif**, même si deux personnes vendent le dernier article en même temps : la condition est dans la requête `UPDATE` elle-même.
 - **Le crédit maximum tient aussi à plusieurs** : la fiche du client est bloquée (`SELECT ... FOR UPDATE`) pendant qu'on ajoute un achat.
-- **Le stock, l'historique et le carnet changent ensemble**, dans une transaction : tout réussit, ou rien.
+- **Le stock, l'historique et le carnet changent ensemble**, comme une commande et ses produits, dans une transaction : tout réussit, ou rien.
 - **Une erreur du carnet se barre, elle ne s'efface pas.** Le produit revient en rayon et la ligne reste visible.
 - Le solde n'est pas enregistré : il est recalculé à partir des lignes, il suit donc toujours le carnet.
 - Mots de passe hachés avec `password_hash()`, requêtes préparées (PDO) contre les injections SQL, textes échappés contre les failles XSS, jeton contre les attaques CSRF.
@@ -81,6 +92,9 @@ gestion_stock_superette/
 
 ## Limites connues
 
+- Le panier est gardé dans la session : il disparaît quand on se déconnecte.
+- Le client voit que sa commande est prête sur le site, il ne reçoit ni SMS ni email.
+- Une commande jamais récupérée doit être annulée à la main. Elle est signalée en rouge.
 - Supprimer un produit efface aussi son historique. Les lignes du carnet, elles, restent.
 - Pas de blocage après plusieurs mots de passe faux.
 - Pas de réinitialisation d'un mot de passe oublié.

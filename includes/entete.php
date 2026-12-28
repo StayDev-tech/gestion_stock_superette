@@ -10,17 +10,25 @@ $pageActuelle = ['produit.php' => 'stock.php', 'modifier.php' => 'stock.php', 'c
 $connecte = isset($_SESSION['login']);
 
 if (!$connecte) {
-    $menu = ['rayons.php' => 'Les rayons', 'index.php#carnet' => 'Le carnet de crédit'];
+    $menu = ['rayons.php' => 'Les rayons', 'panier.php' => 'Panier', 'index.php#carnet' => 'Le carnet de crédit'];
 } elseif (estClient()) {
-    $menu = ['rayons.php' => 'Les rayons', 'mon_carnet.php' => 'Mon carnet'];
+    $menu = ['rayons.php' => 'Les rayons', 'panier.php' => 'Panier', 'mes_commandes.php' => 'Commandes', 'mon_carnet.php' => 'Mon carnet'];
 } else {
-    $menu = ['stock.php' => 'Rayons', 'carnet.php' => 'Carnet de crédit', 'journal.php' => 'Journal'];
+    $menu = ['stock.php' => 'Rayons', 'precommandes.php' => 'Précommandes', 'carnet.php' => 'Carnet de crédit', 'journal.php' => 'Journal'];
 }
 if (estGerant()) {
     $menu += ['ajouter.php' => 'Ajouter', 'comptes.php' => 'Équipe'];
 }
 $prenom = $connecte ? explode(' ', ($_SESSION['nom'] ?? '') ?: ucfirst($_SESSION['login']))[0] : '';
-$demandes = estGerant() ? nombreDemandes($pdo) : 0;
+
+// Les petits nombres à côté d'un lien : [combien, ce que ça veut dire]
+$pastilles = ['panier.php' => [count($_SESSION['panier'] ?? []), 'dans le panier']];
+if ($connecte && !estClient()) {
+    $pastilles['precommandes.php'] = [nombreAPreparer($pdo), 'à préparer'];
+}
+if (estGerant()) {
+    $pastilles['comptes.php'] = [nombreDemandes($pdo), 'en attente'];
+}
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -30,19 +38,19 @@ $demandes = estGerant() ? nombreDemandes($pdo) : 0;
     <title><?= e($titre) ?> - <?= NOM_SITE ?></title>
     <link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;600;700&family=Sofia+Sans+Extra+Condensed:wght@800&display=swap">
-    <link rel="stylesheet" href="assets/css/style.css?v=9">
-    <script src="assets/js/app.js?v=9" defer></script>
+    <link rel="stylesheet" href="assets/css/style.css?v=10">
+    <script src="assets/js/app.js?v=10" defer></script>
 </head>
 <body>
 <?php if (empty($sansHaut)) { ?>
-<header class="haut<?= $connecte ? '' : ' public' ?>">
+<header class="haut<?= $connecte ? '' : ' public' ?><?= empty($_SESSION['panier']) ? '' : ' rempli' ?>">
     <a class="stay" href="index.php"><?= NOM_SITE ?></a>
     <nav aria-label="Menu">
         <?php foreach ($menu as $lien => $texteLien) { ?>
             <a href="<?= $lien ?>" <?= $lien === $pageActuelle ? 'aria-current="page"' : '' ?>>
                 <?= $texteLien ?>
-                <?php if ($lien === 'comptes.php' && $demandes > 0) { ?>
-                    <span class="pastille" role="img" aria-label="<?= $demandes ?> en attente"><?= $demandes ?></span>
+                <?php if (!empty($pastilles[$lien][0])) { ?>
+                    <span class="pastille" role="img" aria-label="<?= implode(' ', $pastilles[$lien]) ?>"><?= $pastilles[$lien][0] ?></span>
                 <?php } ?>
             </a>
         <?php } ?>

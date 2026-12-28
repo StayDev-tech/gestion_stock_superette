@@ -330,6 +330,56 @@ details > label { margin-top: 8px; }
 .bouton-lien { padding: 10px 0; border: 0; background: none; color: var(--gris); font: inherit; font-size: 15px; text-decoration: underline; cursor: pointer; }
 .bouton-lien:hover { color: var(--rouge); }
 
+/* ---------- Panier et précommandes ---------- */
+
+.ajouter { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: -8px; padding: 0 14px 22px; }
+.ajouter .bouton { padding: 7px 16px; font-size: 16px; }
+.ajouter a { font-weight: 600; }
+.produit { scroll-margin-top: 16px; }
+.total { display: flex; align-items: baseline; justify-content: space-between; margin: 0; }
+.total b, .total strong { font: 800 40px/1 var(--etroit); white-space: nowrap; }
+.mon-panier .total { padding-top: 14px; }
+
+.panier { display: grid; grid-template-columns: 1fr 340px; }
+.panier > section { max-width: 900px; padding: 32px 44px 60px 28px; }
+.panier .bouton { width: 100%; margin-top: 12px; }
+.panier aside { padding-top: 40px; }
+.panier aside label { margin-top: 24px; }
+.panier aside .total b { font-size: 60px; }
+.panier aside p:not(.total) { margin: 12px 0 6px; }
+.combien.petit { flex: none; margin: 0; }
+.combien.petit input:not([type="radio"], [type="checkbox"], [type="file"]) { width: 58px; height: 42px; padding: 0 4px; font-size: 26px; }
+.combien.petit button { width: 40px; font-size: 22px; }
+.panier .lignes-carnet strong { min-width: 90px; text-align: right; }
+
+.commande { margin-top: 26px; padding-top: 16px; border-top: 6px solid var(--noir); }
+.commande.prete { border-color: var(--vert); }
+.commande.remise, .commande.annulee { border-width: 1px; border-color: var(--trait); }
+.commande.remise h2, .commande.annulee h2 { font-size: 28px; }
+.commande.prete h2 { color: var(--vert); }
+.commande header p { margin: 4px 0 0; }
+.commande header small { margin-left: 8px; color: var(--gris); }
+.commande h3 { margin: 0; font: 800 34px/1 var(--etroit); }
+.retard { padding: 0 7px; background: var(--rouge); color: #fff; font-weight: 600; }
+.produits-commande { margin: 14px 0; padding: 0; list-style: none; }
+.produits-commande li { display: flex; align-items: center; gap: 14px; padding: 6px 0; border-bottom: 1px solid var(--trait); }
+.produits-commande .photo { flex: none; width: 44px; height: 44px; }
+.produits-commande .sans-photo { font-size: 26px; }
+.produits-commande b { flex: 1; font-weight: 600; }
+.produits-commande span { white-space: nowrap; }
+.produits-commande .total { padding-top: 12px; border: 0; }
+.produits-commande .total b { font: inherit; }
+.annulee .produits-commande { color: var(--gris); }
+
+.preparation { display: grid; grid-template-columns: 1fr 1fr; }
+.preparation > section { padding: 32px 44px 50px 28px; }
+.preparation > section + section { padding-left: 44px; border-left: 1px solid var(--trait); }
+.preparation h2 small { color: var(--gris); font-size: inherit; }
+.preparation .boutons { justify-content: space-between; }
+.preparation .boutons .boutons { justify-content: flex-start; gap: 10px; }
+.terminees { max-width: 1200px; padding: 10px 28px 60px; }
+.terminees h2 { margin-bottom: 12px; }
+
 /* ---------- Tablette ---------- */
 
 @media (max-width: 1100px) {
@@ -346,6 +396,8 @@ details > label { margin-top: 8px; }
     .carnet { grid-template-columns: 290px 1fr; }
     .compte { padding: 32px 28px 60px; }
     .doit { font-size: 60px; }
+    .panier { grid-template-columns: 1fr 280px; }
+    .preparation > section { padding: 32px 28px 40px; }
 }
 
 /* ---------- Téléphone ---------- */
@@ -386,7 +438,7 @@ details > label { margin-top: 8px; }
     .colonnes { gap: 34px; }
     th, td { padding-right: 8px; padding-left: 8px; }
 
-    .public nav { display: none; } /* les mêmes liens sont dans la page */
+    .public:not(.rempli) nav { display: none; } /* les mêmes liens sont dans la page */
     .haut .entrer { margin-left: auto; gap: 14px; font-size: 15px; }
     .public { min-height: 60px; }
     .public .stay { margin: 8px 0; }
@@ -412,6 +464,12 @@ details > label { margin-top: 8px; }
     .formulaire .stay { top: 20px; padding-left: 20px; font-size: 54px; }
     .formulaire main { padding: 26px 20px 40px; }
     .formulaire h1 { font-size: 52px; }
+    .panier, .preparation { display: block; }
+    .panier > section { padding: 22px 16px 10px; }
+    .preparation > section, .preparation > section + section { padding: 22px 16px 20px; border: 0; }
+    .terminees { padding: 10px 16px 40px; }
+    .panier .lignes-carnet strong { flex: 1; margin-left: 60px; text-align: left; } /* sous le nom du produit */
+    .ajouter { margin-top: -6px; padding: 0 12px 18px; }
     .page-produit, .carnet { display: block; min-height: 0; }
     .page-produit > :first-child, .gens { border: 0; }
     .haut-produit { height: 210px; }

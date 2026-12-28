@@ -25,6 +25,12 @@ function estDejaUtilise(PDOException $erreur): bool
     return ($erreur->errorInfo[1] ?? null) === 1062;
 }
 
+// Précommandes que l'équipe doit encore préparer
+function nombreAPreparer(PDO $pdo): int
+{
+    return (int) $pdo->query("SELECT COUNT(*) FROM commande WHERE etat = 'attente'")->fetchColumn();
+}
+
 // Comptes créés depuis la page de connexion, que le gérant n'a pas encore acceptés
 function nombreDemandes(PDO $pdo): int
 {

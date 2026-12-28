@@ -1,4 +1,4 @@
--- Crée la base, ses cinq tables et des données de démonstration.
+-- Crée la base, ses sept tables et des données de démonstration.
 -- Les prix sont des exemples.
 
 SET NAMES utf8mb4;
@@ -61,7 +61,7 @@ INSERT INTO mouvement (code_produit, quantite, motif, login, date_mouvement) VAL
 ('PLAN', 8, 'Stock de départ', 'rosine', NOW() - INTERVAL 7 DAY),
 ('PIM', 25, 'Stock de départ', 'rosine', NOW() - INTERVAL 7 DAY),
 ('TOM', 20.5, 'Stock de départ', 'rosine', NOW() - INTERVAL 7 DAY),
-('ANA', 11, 'Stock de départ', 'rosine', NOW() - INTERVAL 7 DAY),
+('ANA', 13, 'Stock de départ', 'rosine', NOW() - INTERVAL 7 DAY),
 ('AVO', 30, 'Stock de départ', 'rosine', NOW() - INTERVAL 7 DAY),
 ('OIG', 20, 'Stock de départ', 'rosine', NOW() - INTERVAL 7 DAY),
 ('GIN', 14, 'Stock de départ', 'rosine', NOW() - INTERVAL 7 DAY),
@@ -70,14 +70,14 @@ INSERT INTO mouvement (code_produit, quantite, motif, login, date_mouvement) VAL
 ('RIZ', 38, 'Stock de départ', 'rosine', NOW() - INTERVAL 7 DAY),
 ('ARA', 11, 'Stock de départ', 'rosine', NOW() - INTERVAL 7 DAY),
 ('HAR', 7, 'Stock de départ', 'rosine', NOW() - INTERVAL 7 DAY),
-('SUC', 22, 'Stock de départ', 'rosine', NOW() - INTERVAL 7 DAY),
+('SUC', 23, 'Stock de départ', 'rosine', NOW() - INTERVAL 7 DAY),
 ('OEUF', 5, 'Stock de départ', 'rosine', NOW() - INTERVAL 7 DAY),
 ('CAFE', 13, 'Stock de départ', 'rosine', NOW() - INTERVAL 7 DAY),
 ('SPA', 21, 'Stock de départ', 'rosine', NOW() - INTERVAL 7 DAY),
 ('EAU', 78, 'Stock de départ', 'rosine', NOW() - INTERVAL 7 DAY),
-('JUS', 19, 'Stock de départ', 'rosine', NOW() - INTERVAL 7 DAY),
+('JUS', 22, 'Stock de départ', 'rosine', NOW() - INTERVAL 7 DAY),
 ('FOL', 16, 'Stock de départ', 'rosine', NOW() - INTERVAL 7 DAY),
-('THE', 40, 'Stock de départ', 'rosine', NOW() - INTERVAL 7 DAY),
+('THE', 41, 'Stock de départ', 'rosine', NOW() - INTERVAL 7 DAY),
 ('SAV', 45, 'Stock de départ', 'rosine', NOW() - INTERVAL 7 DAY),
 ('DENT', 17, 'Stock de départ', 'rosine', NOW() - INTERVAL 7 DAY),
 ('BROS', 6, 'Stock de départ', 'rosine', NOW() - INTERVAL 7 DAY),
@@ -98,6 +98,8 @@ INSERT INTO mouvement (code_produit, quantite, motif, login, date_mouvement) VAL
 ('HUIL', -2, 'Vente', 'blaise', NOW() - INTERVAL 5870 MINUTE),
 ('SAV', -4, 'Carnet : Coiffure Élégance', 'blaise', NOW() - INTERVAL 5790 MINUTE),
 ('EPO', -3, 'Carnet : Coiffure Élégance', 'blaise', NOW() - INTERVAL 5788 MINUTE),
+('SUC', -1, 'Précommande n° 1', 'solange', NOW() - INTERVAL 4820 MINUTE),
+('THE', -1, 'Précommande n° 1', 'solange', NOW() - INTERVAL 4820 MINUTE),
 ('SAV', -6, 'Vente', 'rosine', NOW() - INTERVAL 4510 MINUTE),
 ('RIZ', -15, 'Vente', 'blaise', NOW() - INTERVAL 4460 MINUTE),
 ('HUIL', -4, 'Vente', 'blaise', NOW() - INTERVAL 4380 MINUTE),
@@ -113,6 +115,8 @@ INSERT INTO mouvement (code_produit, quantite, motif, login, date_mouvement) VAL
 ('TARO', -1, 'Carnet : Voisine du 2e', 'rosine', NOW() - INTERVAL 1589 MINUTE),
 ('TOM', -6, 'Vente', 'blaise', NOW() - INTERVAL 1570 MINUTE),
 ('HUIL', -3, 'Vente', 'blaise', NOW() - INTERVAL 1520 MINUTE),
+('ANA', -2, 'Précommande n° 2', 'solange', NOW() - INTERVAL 1470 MINUTE),
+('JUS', -3, 'Précommande n° 2', 'solange', NOW() - INTERVAL 1470 MINUTE),
 ('RIZ', -10, 'Carnet : Solange Mbarga', 'rosine', NOW() - INTERVAL 220 MINUTE),
 ('HUIL', -2, 'Carnet : Solange Mbarga', 'rosine', NOW() - INTERVAL 218 MINUTE),
 ('TOM', -1.5, 'Produit abîmé', 'rosine', NOW() - INTERVAL 170 MINUTE),
@@ -132,9 +136,9 @@ CREATE TABLE utilisateur (
 -- Comptes de démonstration : le mot de passe est identique à l'identifiant.
 -- À changer dès la première connexion.
 INSERT INTO utilisateur (login, nom, mot_de_passe, role, accepte) VALUES
-('rosine', 'Rosine Atangana', '$2y$10$.SORzKgQBPpbD0EDKRH8seS8ytAF2UPZIB5GyAY7m3/JdKYgEOAzm', 'gerant', 1),
-('blaise', 'Blaise Nkoulou', '$2y$10$VJ/LOW5uvadm5Cmyk6Tw8.FjXkHXPDuyhw/u6t4iIvp3XGDeWs5HS', 'vendeur', 1),
-('solange', 'Solange Mbarga', '$2y$10$SaicyZArQ73xuYk4ulJzcuIuWuOHed4TW64zyc99T4uyZ/wjbiipG', 'client', 1);
+('rosine', 'Rosine Atangana', '$2y$10$RoNZUgxIP..LhO.l3U4/sOuBGDBeM4HIwWo25BST2v633azLedvbe', 'gerant', 1),
+('blaise', 'Blaise Nkoulou', '$2y$10$N60bBUyQ0.wydzR5fdGNye6kqaqKgMM9KbXbpwGJ2iwHzmZb7Dhl2', 'vendeur', 1),
+('solange', 'Solange Mbarga', '$2y$10$ByCdoM91lpgpZqKzBffK.O6suBmreyNg/Yg8xZiqsPW9HwtneTInm', 'client', 1);
 
 -- Un client peut avoir un carnet sans avoir de compte sur le site : login reste alors vide
 CREATE TABLE client (
@@ -183,3 +187,35 @@ INSERT INTO ligne_carnet (id_client, montant, libelle, code_produit, quantite, l
 (5, 1000, 'Taro, 1 tas', 'TARO', 1, 'rosine', NOW() - INTERVAL 1589 MINUTE),
 (1, 7500, 'Riz parfumé, 10 kilos', 'RIZ', 10, 'rosine', NOW() - INTERVAL 220 MINUTE),
 (1, 2400, 'Huile de palme, 2 bouteilles', 'HUIL', 2, 'rosine', NOW() - INTERVAL 218 MINUTE);
+
+-- Une précommande : les produits sortent du stock tout de suite, le client paie en venant la chercher
+CREATE TABLE commande (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    id_client INT UNSIGNED NOT NULL,
+    etat VARCHAR(10) NOT NULL DEFAULT 'attente', -- 'attente', 'prete', 'remise' ou 'annulee'
+    passage DATETIME NOT NULL,                   -- quand le client vient la chercher
+    paiement VARCHAR(10) NULL,                   -- 'especes' ou 'carnet', une fois remise
+    date_commande DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (id_client) REFERENCES client (id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE ligne_commande (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    id_commande INT UNSIGNED NOT NULL,
+    code_produit VARCHAR(10) NULL,
+    libelle VARCHAR(100) NOT NULL,
+    quantite DECIMAL(9,3) NOT NULL,
+    montant INT UNSIGNED NOT NULL,               -- au prix du jour de la commande
+    FOREIGN KEY (id_commande) REFERENCES commande (id) ON DELETE CASCADE,
+    FOREIGN KEY (code_produit) REFERENCES produit (code) ON UPDATE CASCADE ON DELETE SET NULL
+) ENGINE=InnoDB;
+
+INSERT INTO commande (id, id_client, etat, passage, paiement, date_commande) VALUES
+(1, 1, 'remise', CURDATE() - INTERVAL 3 DAY + INTERVAL 17 HOUR, 'especes', NOW() - INTERVAL 4820 MINUTE),
+(2, 1, 'attente', CURDATE() + INTERVAL 1 DAY + INTERVAL 17 HOUR, NULL, NOW() - INTERVAL 1470 MINUTE);
+
+INSERT INTO ligne_commande (id_commande, code_produit, libelle, quantite, montant) VALUES
+(1, 'SUC', 'Sucre en morceaux, 1 boîte', 1, 1000),
+(1, 'THE', 'Thé vert, 1 boîte', 1, 950),
+(2, 'ANA', 'Ananas, 2 pièces', 2, 1200),
+(2, 'JUS', 'Jus de fruits, 3 bouteilles', 3, 2100);

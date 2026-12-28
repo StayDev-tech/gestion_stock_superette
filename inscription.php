@@ -64,7 +64,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $_SESSION['role'] = 'client';
         $_SESSION['nom'] = $nom;
         definirMessage('Bienvenue chez ' . NOM_SITE . ", $nom. Ton compte est ouvert.");
-        rediriger('rayons.php');
+        rediriger(pageApresConnexion());
     }
 }
 

@@ -62,7 +62,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             $pdo->prepare('UPDATE client SET nom = ?, limite = ? WHERE id = ?')->execute([$nomClient, $limiteLue, $id]);
             if ($compte !== '') {
-                // Le carnet vide du compte disparaît, celui-ci prend sa place
+                // Le carnet vide du compte disparaît, celui-ci prend sa place et garde les commandes
+                $pdo->prepare('UPDATE commande SET id_client = ? WHERE id_client = (SELECT id FROM client WHERE login = ?)')->execute([$id, $compte]);
                 $pdo->prepare('DELETE FROM client WHERE login = ?')->execute([$compte]);
                 $pdo->prepare('UPDATE client SET login = ? WHERE id = ?')->execute([$compte, $id]);
             }

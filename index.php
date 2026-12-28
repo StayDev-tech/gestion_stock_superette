@@ -23,7 +23,7 @@ require 'includes/entete.php';
 <section class="moitie">
     <div class="bienvenue">
         <h1>Bienvenue<br>chez <span class="stay"><?= NOM_SITE ?></span></h1>
-        <p>Ta supérette du quartier Essos. Regarde ce qu’il y a en rayon et à quel prix, avant même de sortir de chez toi.</p>
+        <p>Ta supérette du quartier Essos. Choisis depuis chez toi, on te met tout de côté, et tu passes le chercher quand tu veux.</p>
         <div class="boutons">
             <a class="bouton bouton-rouge" href="rayons.php">Voir les rayons</a>
             <a class="bouton bouton-simple" href="inscription.php">Créer mon compte</a>

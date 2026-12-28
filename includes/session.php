@@ -3,6 +3,8 @@
 
 const NOM_SITE = 'STAY';
 
+date_default_timezone_set('Africa/Douala'); // l'heure du magasin
+
 session_name('superette');
 session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax']);
 session_start();
@@ -35,6 +37,12 @@ function estClient(): bool
 function pageEntree(): string
 {
     return estClient() ? 'rayons.php' : 'stock.php';
+}
+
+// Juste après la connexion : un client qui a déjà rempli son panier le retrouve
+function pageApresConnexion(): string
+{
+    return estClient() && !empty($_SESSION['panier']) ? 'panier.php' : pageEntree();
 }
 
 function exigerConnexion(PDO $pdo): void

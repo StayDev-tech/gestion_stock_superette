@@ -25,7 +25,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $_SESSION['login'] = $utilisateur['login'];
             $_SESSION['role'] = $utilisateur['role'];
             $_SESSION['nom'] = $utilisateur['nom'];
-            rediriger(pageEntree()); // l'équipe et les clients n'arrivent pas au même endroit
+            rediriger(pageApresConnexion()); // l'équipe et les clients n'arrivent pas au même endroit
         }
         $erreur = 'Le gérant n’a pas encore accepté ta demande.';
     } else {
