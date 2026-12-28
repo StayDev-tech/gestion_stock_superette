@@ -21,9 +21,15 @@ const UNITES = [
     'plateau' => ['le' => 'le plateau', 'un' => 'plateau', 'des' => 'plateaux', 'decimales' => 0],
 ];
 
-const MOTIFS = [
-    'entree' => ['Livraison', 'Retour client', 'Correction'],
-    'sortie' => ['Vente', 'Produit abîmé', 'Produit périmé', 'Correction'],
+// Ce qu'on peut noter sur un produit. 'sens' : ce qui entre ou ce qui sort
+const ACTIONS = [
+    'vente' => ['bouton' => 'Vendu', 'motif' => 'Vente', 'sens' => '-'],
+    'livraison' => ['bouton' => 'Reçu', 'motif' => 'Livraison', 'sens' => ''],
+    'abime' => ['bouton' => 'Abîmé', 'motif' => 'Produit abîmé', 'sens' => '-'],
+    'perime' => ['bouton' => 'Périmé', 'motif' => 'Produit périmé', 'sens' => '-'],
+    'retour' => ['bouton' => 'Rendu par un client', 'motif' => 'Retour client', 'sens' => ''],
+    'plus' => ['bouton' => 'Corriger en plus', 'motif' => 'Correction', 'sens' => ''],
+    'moins' => ['bouton' => 'Corriger en moins', 'motif' => 'Correction', 'sens' => '-'],
 ];
 
 const QUANTITE_MAX = 999999;
@@ -69,16 +75,34 @@ function etatStock(array $produit): string
     return $produit['quantite'] < $produit['minimum'] ? 'bas' : 'ok';
 }
 
-function derniersMouvements(PDO $pdo, int $nombre = 10): array
+function derniersMouvements(PDO $pdo, int $nombre, int $debut = 0): array
 {
     $requete = $pdo->prepare(
         'SELECT mouvement.*, produit.designation, produit.unite
          FROM mouvement JOIN produit ON produit.code = mouvement.code_produit
-         ORDER BY date_mouvement DESC, id DESC LIMIT ?'
+         ORDER BY date_mouvement DESC, id DESC LIMIT ? OFFSET ?'
     );
     $requete->bindValue(1, $nombre, PDO::PARAM_INT);
+    $requete->bindValue(2, $debut, PDO::PARAM_INT);
     $requete->execute();
     return $requete->fetchAll();
+}
+
+// L'historique d'un produit, avec ce qu'il restait après chaque mouvement :
+// on part de la quantité d'aujourd'hui et on remonte le temps
+function historiqueProduit(PDO $pdo, array $produit, int $nombre = 30): array
+{
+    $requete = $pdo->prepare('SELECT * FROM mouvement WHERE code_produit = ? ORDER BY date_mouvement DESC, id DESC LIMIT ?');
+    $requete->bindValue(1, $produit['code']);
+    $requete->bindValue(2, $nombre, PDO::PARAM_INT);
+    $requete->execute();
+    $historique = $requete->fetchAll();
+    $reste = (float) $produit['quantite'];
+    foreach ($historique as &$mouvement) {
+        $mouvement['reste'] = $reste;
+        $reste -= (float) $mouvement['quantite'];
+    }
+    return $historique;
 }
 
 function mouvementsDuJour(PDO $pdo, int $nombre): array
@@ -98,11 +122,10 @@ function ecrireMouvement(PDO $pdo, string $code, string $quantite, string $motif
     $requete->execute([$code, $quantite, $motif, $_SESSION['login']]);
 }
 
-// Change la quantité ET écrit l'historique : les deux réussissent, ou aucun (transaction).
+// Change la quantité et l'historique. À utiliser dans une transaction.
 // $quantite est négative pour une sortie. Renvoie false si le stock ne le permet pas.
-function enregistrerMouvement(PDO $pdo, string $code, string $quantite, string $motif): bool
+function changerStock(PDO $pdo, string $code, string $quantite, string $motif): bool
 {
-    $pdo->beginTransaction();
     // La condition est dans la requête : deux ventes en même temps ne peuvent pas passer sous zéro
     $requete = $pdo->prepare(
         'UPDATE produit SET quantite = quantite + CAST(? AS DECIMAL(9,3))
@@ -110,10 +133,20 @@ function enregistrerMouvement(PDO $pdo, string $code, string $quantite, string $
     );
     $requete->execute([$quantite, $code, $quantite]);
     if ($requete->rowCount() !== 1) {
-        $pdo->rollBack();
         return false;
     }
     ecrireMouvement($pdo, $code, $quantite, $motif);
+    return true;
+}
+
+// Les deux changements réussissent, ou aucun (transaction)
+function enregistrerMouvement(PDO $pdo, string $code, string $quantite, string $motif): bool
+{
+    $pdo->beginTransaction();
+    if (!changerStock($pdo, $code, $quantite, $motif)) {
+        $pdo->rollBack();
+        return false;
+    }
     $pdo->commit();
     return true;
 }

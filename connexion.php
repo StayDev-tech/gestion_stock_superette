@@ -57,6 +57,7 @@ require 'includes/entete.php';
             <div class="champ">
                 <label for="mot_de_passe">Ton mot de passe</label>
                 <input type="password" id="mot_de_passe" name="mot_de_passe" autocomplete="current-password" required>
+                <label class="voir" hidden><input type="checkbox" data-champ="mot_de_passe"> Voir mon mot de passe</label>
             </div>
             <button class="bouton bouton-rouge" type="submit">Me connecter</button>
             <p class="autre-page">Première visite ? <a href="inscription.php"><b>Créer mon compte</b></a></p>

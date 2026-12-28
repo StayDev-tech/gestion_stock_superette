@@ -61,7 +61,7 @@ require 'includes/entete.php';
 require 'includes/formulaire_produit.php';
 ?>
 <div class="autres-actions">
-    <a class="bouton bouton-simple" href="mouvement.php?code=<?= urlencode($actuel['code']) ?>">Vendu ou reçu</a>
+    <a class="bouton bouton-simple" href="produit.php?code=<?= urlencode($actuel['code']) ?>">Vendu ou reçu</a>
     <form class="supprimer" action="supprimer.php" method="post"
           data-nom="<?= e($actuel['designation']) ?>"
           data-detail="Le produit et tout son historique seront effacés définitivement.">

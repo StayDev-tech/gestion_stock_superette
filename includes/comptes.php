@@ -27,11 +27,45 @@ function verifierMotDePasse(string $motDePasse): ?string
     return null;
 }
 
+// La base ne regarde pas les majuscules : « Stay » et « stay » sont le même identifiant
+function identifiantPris(PDO $pdo, string $login): bool
+{
+    $requete = $pdo->prepare('SELECT COUNT(*) FROM utilisateur WHERE login = ?');
+    $requete->execute([$login]);
+    return $requete->fetchColumn() > 0;
+}
+
+// « stay » est pris ? On propose « stay2 », puis « stay3 »...
+function identifiantLibre(PDO $pdo, string $login): string
+{
+    $numero = 2;
+    do {
+        $propose = substr($login, 0, 15 - strlen((string) $numero)) . $numero;
+        $numero++;
+    } while (identifiantPris($pdo, $propose));
+    return $propose;
+}
+
 // Le mot de passe est haché : même en lisant la base, on ne peut pas le retrouver
 function creerCompte(PDO $pdo, string $login, string $nom, string $motDePasse, string $role, bool $accepte): void
 {
     $requete = $pdo->prepare('INSERT INTO utilisateur (login, nom, mot_de_passe, role, accepte) VALUES (?, ?, ?, ?, ?)');
     $requete->execute([$login, $nom, password_hash($motDePasse, PASSWORD_DEFAULT), $role, (int) $accepte]);
+}
+
+// Un client reçoit tout de suite son compte et son carnet, vide.
+// La limite reste à 0 : c'est le gérant qui décide de lui faire crédit.
+function creerCompteClient(PDO $pdo, string $login, string $nom, string $motDePasse): void
+{
+    $pdo->beginTransaction();
+    try {
+        creerCompte($pdo, $login, $nom, $motDePasse, 'client', true);
+        $pdo->prepare('INSERT INTO client (nom, login) VALUES (?, ?)')->execute([$nom, $login]);
+        $pdo->commit();
+    } catch (Throwable $e) {
+        $pdo->rollBack();
+        throw $e;
+    }
 }
 
 // Un mot de passe se lit tel quel : on ne retire pas les espaces

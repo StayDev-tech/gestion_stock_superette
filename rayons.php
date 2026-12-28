@@ -4,6 +4,7 @@
 require_once 'includes/session.php';
 require_once 'includes/base_de_donnees.php';
 require_once 'includes/produits.php';
+require_once 'includes/carnet.php';
 
 if (isset($_SESSION['login'])) {
     exigerConnexion($pdo);
@@ -16,6 +17,8 @@ $terme = choixAdresse('recherche');
 $rayon = isset(RAYONS[choixAdresse('rayon')]) ? choixAdresse('rayon') : '';
 $produits = chercherProduits($pdo, $terme, $rayon);
 $nombre = count($produits);
+$monCarnet = estClient() ? monCarnet($pdo) : null;
+$jeDois = $monCarnet ? solde(lignesCarnet($pdo, $monCarnet['id'])) : 0;
 
 $titre = $rayon !== '' ? RAYONS[$rayon] : 'Les rayons';
 $pleinePage = true;
@@ -60,8 +63,9 @@ require 'includes/barre_rayons.php';
         <section class="mon-carnet">
             <?php if (estClient()) { ?>
                 <h2>Ton carnet</h2>
-                <strong>0 F</strong>
-                <p>Rien à régler. Tes achats à crédit s’afficheront ici.</p>
+                <strong><?= montant($jeDois) ?></strong>
+                <p><?= $jeDois > 0 ? 'C’est ce que tu dois au magasin.' : 'Rien à régler.' ?></p>
+                <a class="bouton" href="mon_carnet.php">Ouvrir mon carnet</a>
             <?php } else { ?>
                 <h2>Tu passes souvent ?</h2>
                 <p>Avec un compte, tu suis ton carnet de crédit depuis ton téléphone.</p>

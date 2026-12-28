@@ -89,7 +89,7 @@ require 'includes/barre_rayons.php';
             <?php if ($vue === 'etal') { ?>
                 <div class="grille">
                     <?php foreach ($liste as $produit) { ?>
-                        <a class="produit <?= etatStock($produit) ?>" href="mouvement.php?code=<?= urlencode($produit['code']) ?>">
+                        <a class="produit <?= etatStock($produit) ?>" href="produit.php?code=<?= urlencode($produit['code']) ?>">
                             <span class="photo"><?= photo($produit) ?></span>
                             <span class="prix"><?= nombre($produit['prix']) ?> <small>F <?= UNITES[$produit['unite']]['le'] ?></small></span>
                             <span class="nom"><b><?= e($produit['designation']) ?></b> <span class="reste"><?= quantiteEnRayon($produit) ?></span></span>
@@ -121,7 +121,7 @@ require 'includes/barre_rayons.php';
                                 <td class="nombre"><span class="reste"><?= quantiteEnRayon($produit) ?></span></td>
                                 <td class="nombre minimum"><?= quantite($produit['minimum'], $produit['unite']) ?></td>
                                 <td class="nombre action">
-                                    <a href="mouvement.php?code=<?= $code ?>" aria-label="Vendu ou reçu : <?= e($produit['designation']) ?>">Vendu ou reçu</a>
+                                    <a href="produit.php?code=<?= $code ?>" aria-label="Vendu ou reçu : <?= e($produit['designation']) ?>">Vendu ou reçu</a>
                                     <?php if (estGerant()) { ?>
                                         <a href="modifier.php?code=<?= $code ?>" aria-label="Modifier <?= e($produit['designation']) ?>">Modifier</a>
                                     <?php } ?>
@@ -158,7 +158,7 @@ require 'includes/barre_rayons.php';
                     <p class="ligne">
                         <b><?= e($mouvement['designation']) ?></b>
                         <strong><?= variation($mouvement) ?></strong>
-                        <small><?= heure($mouvement['date_mouvement']) ?>, <?= e(mb_strtolower($mouvement['motif'])) ?>, <?= e($mouvement['login']) ?></small>
+                        <small><?= heure($mouvement['date_mouvement']) ?>, <?= e(lcfirst($mouvement['motif'])) ?>, <?= e($mouvement['login']) ?></small>
                     </p>
                 <?php } ?>
                 <?php if (!$mouvements) { ?>

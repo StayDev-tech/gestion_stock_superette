@@ -1,4 +1,14 @@
-// Suppression : on demande confirmation avant d'envoyer le formulaire
+// « Voir mon mot de passe » : évite les fautes de frappe qu'on ne voit pas
+document.querySelectorAll('.voir').forEach((etiquette) => {
+    const case_ = etiquette.querySelector('input');
+    const champ = document.getElementById(case_.dataset.champ);
+    etiquette.hidden = false;
+    case_.addEventListener('change', () => {
+        champ.type = case_.checked ? 'text' : 'password';
+    });
+});
+
+// Suppression ou annulation : on demande confirmation avant d'envoyer le formulaire
 const fenetre = document.querySelector('#confirmation');
 if (fenetre) {
     let formulaire = null;
@@ -6,7 +16,8 @@ if (fenetre) {
         element.addEventListener('submit', (evenement) => {
             evenement.preventDefault();
             formulaire = element;
-            fenetre.querySelector('h2').textContent = `Supprimer ${element.dataset.nom} ?`;
+            fenetre.querySelector('h2').textContent = element.dataset.question || `Supprimer ${element.dataset.nom} ?`;
+            fenetre.querySelector('#confirmer').textContent = element.dataset.bouton || 'Supprimer';
             fenetre.querySelector('#detail').textContent = element.dataset.detail;
             fenetre.showModal();
         });
@@ -15,45 +26,33 @@ if (fenetre) {
     fenetre.querySelector('#confirmer').addEventListener('click', () => formulaire.submit());
 }
 
-// Entrée ou sortie : montre le stock après validation, pendant la saisie.
+// Page d'un produit : boutons + et −, et ce qu'il en restera si c'est vendu.
 // C'est une aide à l'écran : le vrai contrôle est fait par le serveur.
-const mouvement = document.querySelector('#mouvement');
-if (mouvement) {
-    const { code, quantite, motif } = mouvement.elements;
-    const apercu = mouvement.querySelector('#apercu');
-    const resultat = apercu.querySelector('strong');
-    const symboleQuantite = mouvement.querySelector('#symbole');
-    const bouton = mouvement.querySelector('button');
+const noter = document.querySelector('.noter');
+if (noter) {
+    const champ = noter.querySelector('#quantite');
+    const apercu = noter.querySelector('.apercu');
+    const enRayon = Number(noter.dataset.quantite);
+    const lire = () => Number(champ.value.replace(/\s/g, '').replace(',', '.'));
+    const ecrire = (nombre) => nombre.toLocaleString('fr-FR', { maximumFractionDigits: 3 });
 
     const actualiser = () => {
-        const sortie = mouvement.elements.sens.value === 'sortie';
-        bouton.textContent = sortie ? 'Enregistrer la sortie' : 'Enregistrer l’entrée';
-
-        // Seuls les motifs du mouvement choisi restent disponibles
-        motif.querySelectorAll('optgroup').forEach((groupe) => {
-            const utile = groupe.dataset.sens === mouvement.elements.sens.value;
-            groupe.hidden = groupe.disabled = !utile;
-            if (utile && !groupe.querySelector(':checked')) {
-                groupe.querySelector('option').selected = true;
-            }
-        });
-
-        const produit = code.selectedOptions[0].dataset;
-        symboleQuantite.textContent = code.value ? `(${produit.des})` : '';
-
-        const saisie = Number(quantite.value.replace(/\s/g, '').replace(',', '.'));
-        apercu.hidden = !(code.value && saisie > 0);
-        if (apercu.hidden) {
-            return;
-        }
-        const reste = Number(produit.quantite) + (sortie ? -saisie : saisie);
+        const saisie = lire();
+        apercu.hidden = !(saisie > 0);
+        const reste = enRayon - saisie;
         const insuffisant = reste < -0.0001; // petite marge pour les arrondis
         apercu.classList.toggle('rupture', insuffisant);
-        resultat.textContent = insuffisant
-            ? 'Pas assez de stock'
-            : `${Math.abs(reste).toLocaleString('fr-FR', { maximumFractionDigits: 3 })} ${Math.abs(reste) >= 2 ? produit.des : produit.un}`;
+        apercu.querySelector('span').textContent = insuffisant ? 'Pas assez en rayon pour en vendre autant' : 'Il en restera, si c’est vendu';
+        apercu.querySelector('strong').textContent = insuffisant ? '' : ecrire(Math.abs(reste));
     };
 
-    mouvement.addEventListener('input', actualiser);
+    noter.querySelectorAll('[data-pas]').forEach((bouton) => {
+        bouton.hidden = false;
+        bouton.addEventListener('click', () => {
+            champ.value = ecrire(Math.max(1, (lire() || 0) + Number(bouton.dataset.pas)));
+            actualiser();
+        });
+    });
+    champ.addEventListener('input', actualiser);
     actualiser();
 }

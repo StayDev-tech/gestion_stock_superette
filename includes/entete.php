@@ -4,15 +4,17 @@
 // ou $sansHaut (connexion et inscription).
 $message = prendreMessage();
 $pageActuelle = basename($_SERVER['SCRIPT_NAME']);
+// Une page ouverte depuis une autre garde le même onglet allumé
+$pageActuelle = ['produit.php' => 'stock.php', 'modifier.php' => 'stock.php', 'client.php' => 'carnet.php'][$pageActuelle] ?? $pageActuelle;
 
 $connecte = isset($_SESSION['login']);
 
 if (!$connecte) {
     $menu = ['rayons.php' => 'Les rayons', 'index.php#carnet' => 'Le carnet de crédit'];
 } elseif (estClient()) {
-    $menu = ['rayons.php' => 'Les rayons'];
+    $menu = ['rayons.php' => 'Les rayons', 'mon_carnet.php' => 'Mon carnet'];
 } else {
-    $menu = ['stock.php' => 'Rayons', 'mouvement.php' => 'Vendu ou reçu'];
+    $menu = ['stock.php' => 'Rayons', 'carnet.php' => 'Carnet de crédit', 'journal.php' => 'Journal'];
 }
 if (estGerant()) {
     $menu += ['ajouter.php' => 'Ajouter', 'comptes.php' => 'Équipe'];
@@ -28,8 +30,8 @@ $demandes = estGerant() ? nombreDemandes($pdo) : 0;
     <title><?= e($titre) ?> - <?= NOM_SITE ?></title>
     <link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;600;700&family=Sofia+Sans+Extra+Condensed:wght@800&display=swap">
-    <link rel="stylesheet" href="assets/css/style.css?v=7">
-    <script src="assets/js/app.js?v=7" defer></script>
+    <link rel="stylesheet" href="assets/css/style.css?v=9">
+    <script src="assets/js/app.js?v=9" defer></script>
 </head>
 <body>
 <?php if (empty($sansHaut)) { ?>
